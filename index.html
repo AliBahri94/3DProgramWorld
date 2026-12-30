@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3DProgramWorld</title>
+<meta name="description" content="3DProgramWorld: an LLM writes a Python program, with its own learning algorithm, that forecasts how every point of a 3D scene moves under a robot's planned actions. It runs alone on a CPU.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#15191e,#e8eaed);--muted:light-dark(#5b6470,#9ba5b0);
+  --rule:light-dark(#e4e7eb,#262d36);--soft:light-dark(#f4f6f9,#141921);--card:light-dark(#ffffff,#11161d);
+  --blue:light-dark(#1f5fad,#6ea8f7);--orange:light-dark(#d26a12,#f0954a);--tint:light-dark(#e9f0f9,#15253a);
+  --deep:#0c1a2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;margin:0;line-height:1.08}
+h2{font-size:clamp(28px,3.2vw,38px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:var(--blue)}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
+img,video{max-width:100%;display:block}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+.narrow{max-width:820px;margin-inline:auto}
+.scroll{overflow-x:auto}
+nav.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding-inline:max(5vw,16px)}
+nav.top .in{display:flex;align-items:center;gap:2px;white-space:nowrap}
+nav.top .brand{flex:none;font:800 17px "Inter Tight",Inter,sans-serif;color:var(--ink);text-decoration:none;margin-right:14px}
+nav.top a.l{flex:none;color:var(--muted);text-decoration:none;padding:15px 10px;font-size:15px}
+nav.top a.l:hover,nav.top a.l:focus-visible{color:var(--ink)}
+
+header{text-align:center}
+h1{font-size:clamp(44px,7vw,84px);font-weight:800;letter-spacing:-.025em;line-height:1}
+h1 span{color:var(--blue)}
+.sub{font:700 clamp(20px,2.4vw,28px)/1.25 "Inter Tight",Inter,sans-serif;margin-top:14px;color:var(--ink)}
+.authors{margin-top:26px;font-size:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px}
+.authors sup{color:var(--muted);font-size:12px;margin-left:1px}
+.aff{margin-top:8px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);
+  font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid var(--ink);cursor:pointer}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+.hero{padding-left:max(3vw,12px);padding-right:max(3vw,12px);padding-bottom:clamp(30px,4vw,56px)}
+.hero .in{max-width:1500px}
+.frame{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 40px rgba(16,24,40,.10)}
+.frame video{width:100%;height:auto}
+.heads{display:grid;gap:12px;margin-bottom:10px;font:600 15px Inter,sans-serif}
+.heads.h3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.heads.h2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.heads span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.heads em{font-style:normal;font-weight:500;color:var(--muted)}
+.chip{display:inline-block;width:12px;height:12px;border-radius:50%}
+.cap{color:var(--muted);font-size:15px;margin-top:14px;max-width:110ch}
+.cap b{color:var(--ink);font-weight:600}
+.tldr{font:600 clamp(20px,2.2vw,25px)/1.4 "Inter Tight",Inter,sans-serif;text-align:center;max-width:30em;margin:clamp(26px,3vw,40px) auto 0}
+.tldr b{color:var(--blue)}
+
+.numbers{background:var(--deep);color:#eef3fa}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:470px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stat .n{font:800 clamp(40px,4.6vw,58px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.stat .n small{font-size:.45em;font-weight:700;margin-left:5px;color:#9fc3f5}
+.stat p{margin-top:12px;color:#b8c5d6;font-size:15px}
+.stat p b{color:#fff;font-weight:600}
+
+section h2{margin-bottom:14px}
+.lead{color:var(--muted);font-size:18px;max-width:70ch;margin-bottom:28px}
+.abstract p{font-size:18px;line-height:1.7;text-align:justify;hyphens:auto}
+.alt{background:var(--soft)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kind{display:block;font:600 14px Inter,sans-serif;color:var(--muted);margin-bottom:10px}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:center}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.points{display:grid;gap:16px}
+.points div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+.points i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 15px Inter,sans-serif}
+.points p{color:var(--muted)}
+.points p b{color:var(--ink);font-weight:600}
+
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;color:var(--muted);font-size:14px;border-bottom:1.5px solid var(--ink)}
+tr.ours td{background:var(--tint);font-weight:700}
+tr.ours td:first-child{color:var(--blue)}
+tr.cited td{color:var(--muted)}
+tr.sep td{border-top:1.5px solid var(--ink)}
+.tblock{margin-top:34px}
+.tblock h3{margin-bottom:6px}
+.tblock p.f{color:var(--muted);margin-bottom:14px;max-width:80ch}
+.tnote{font-size:13px;color:var(--muted);margin-top:10px;max-width:100ch}
+pre{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;overflow-x:auto;margin:0;line-height:1.55}
+.copy{margin-bottom:12px;background:transparent;color:var(--ink);border-color:var(--rule)}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px}.scroll .name{position:sticky;left:0;background:var(--bg);z-index:1}tr.ours td.name{background:var(--tint)}.heads{font-size:12px;gap:6px}.abstract p{text-align:left}}
+.more{margin-top:clamp(44px,5vw,64px)}
+.more h3{font-size:24px;margin-bottom:8px}
+.more .lead{margin-bottom:22px}
+.gridv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 22px}
+@media(max-width:860px){.gridv{grid-template-columns:minmax(0,1fr)}}
+.card{margin:0;background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;cursor:zoom-in;
+  transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 10px 30px rgba(16,24,40,.12);transform:translateY(-2px)}
+.card button{all:unset;display:block;width:100%;cursor:zoom-in}
+.card button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.card video{width:100%;aspect-ratio:1288/480;object-fit:cover;background:#fff}
+.card figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 14px;padding:11px 14px 12px;border-top:1px solid var(--rule)}
+@media(max-width:520px){.card figcaption{grid-template-columns:minmax(0,1fr)}.card .k{grid-row:2}}
+.card .t{font:600 15px Inter,sans-serif}
+.card .k{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.card .e{display:flex;gap:14px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.card .e span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.card .e b{color:var(--ink);font-weight:600}
+.card .e .chip{width:10px;height:10px}
+dialog.lb{border:0;padding:0;border-radius:16px;max-width:min(1300px,96vw);width:96vw;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog.lb::backdrop{background:rgba(8,12,20,.72)}
+dialog.lb video{width:100%;height:auto;background:#fff}
+dialog.lb .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+dialog.lb .bar p{font:600 15px Inter,sans-serif}
+dialog.lb .bar p em{font-style:normal;font-weight:500;color:var(--muted);margin-left:8px}
+dialog.lb .x{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 22px/1 Inter,sans-serif;color:var(--ink);border:1px solid var(--rule)}
+dialog.lb .x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.card,.card:hover{transition:none;transform:none}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="in scroll">
+  <a class="brand" href="#top">3DProgramWorld</a>
+  <a class="l" href="#abstract">Abstract</a><a class="l" href="#method">Method</a><a class="l" href="#compare">Comparison</a>
+  <a class="l" href="#hidden">Hidden contents</a><a class="l" href="#results">Results</a><a class="l" href="#bibtex">BibTeX</a>
+</div></nav>
+
+<header class="band" id="top" style="padding-bottom:30px"><div class="in">
+  <h1>3D<span>Program</span>World</h1>
+  <p class="sub">Learning Programmatic World Models for Dense 3D Dynamics</p>
+  <div class="authors">
+    <span>Ali Bahri<sup>1</sup></span><span>Hongliang Li<sup>1</sup></span><span>Mehrdad Noori<sup>1</sup></span>
+    <span>Mahdi Beitollahi<sup>2</sup></span><span>Sobhan Hemati<sup>1</sup></span><span>Mehdi Setayesh<sup>1</sup></span>
+    <span>Jie Chuai<sup>3</sup></span><span>Zhitang Chen<sup>3</sup></span>
+  </div>
+  <div class="aff"><span><sup>1</sup> Huawei Noah’s Ark Lab, Canada</span><span><sup>2</sup> Queen’s University, Canada</span>
+    <span><sup>3</sup> Huawei Noah’s Ark Lab, Hong Kong SAR, China</span></div>
+  <div class="links">
+    <a class="btn" id="link-paper" href="#" hidden><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5z"/></svg>Paper</a>
+    <a class="btn" id="link-arxiv" href="#" hidden><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zm4.5 3L7 8.5 10.5 12 7 15.5 8.5 17l3.5-3.5 3.5 3.5 1.5-1.5-3.5-3.5L17 8.5 15.5 7 12 10.5z"/></svg>arXiv</a>
+    <a class="btn" id="link-code" href="#" hidden><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5 1.4-1.4L5.8 12l3.6-3.6zm8 0l-1.4 1.4 3.6 3.6-3.6 3.6L16 17l5-5z"/></svg>Code</a>
+    <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zm3 5v2h8V8zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg>BibTeX</a>
+  </div>
+</div></header>
+
+<section class="hero" aria-label="Forecasts of the program"><div class="in">
+  <div class="heads h3"><span>A washing-machine door on its hinge <em>1.18 cm</em></span><span>A toy train is carried <em>0.008 cm</em></span><span>A bin and a can, one in each hand <em>0.27 cm</em></span></div>
+  <div class="frame"><video src="video/hero.mp4" poster="video/hero.jpg" autoplay muted loop playsinline preload="auto" aria-label="Three test clips: the robot moves a washing-machine door, a toy train, and a bin and a can, while the program's forecast of every moving point is drawn in blue"></video></div>
+  <p class="cap">The frozen program forecasts where <b>every point moves</b> over 2 s, from the point cloud and the robot’s planned motion alone. Robot and objects are rendered at their recorded poses; <b style="color:var(--blue)">blue</b> dots and trails are the program’s forecast. Test clips from new episodes of BEHAVIOR-1K, played at half speed; the numbers are each clip’s mean error.</p>
+  <p class="tldr">An LLM writes the world model as <b>a Python program</b>, including its own learning algorithm. At test time the program runs <b>alone on a CPU</b>: no LLM, no neural network, no GPU.</p>
+</div></section>
+
+<section class="band numbers" aria-label="Key figures"><div class="in">
+  <div class="stats">
+    <div class="stat"><div class="n">−25<small>%</small></div><p>moving error against <b>UNITAS</b> on RoboTwin (0.411 against 0.548 cm), learning from 14 times fewer episodes.</p></div>
+    <div class="stat"><div class="n">66<small>%</small></div><p>of BEHAVIOR-1K test clips forecast to <b>within 0.1 cm</b>, against 0% for PointWorld.</p></div>
+    <div class="stat"><div class="n">2.0<small>s</small></div><p>per clip of 12,000 points on <b>one CPU core</b> with 0.8 GB of memory: a 67 MB learned state and 5,963 lines of Python.</p></div>
+    <div class="stat"><div class="n">853<small>clips</small></div><p>to learn from on BEHAVIOR-1K, against <b>about two million trajectories</b> for PointWorld.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="abstract"><div class="narrow abstract">
+  <h2>Abstract</h2>
+  <p>Predicting 3D point motion under robot actions is essential for anticipating and planning physical interactions. Neural world models learn these dynamics implicitly from large-scale interaction data, including physical and geometric relationships that are already known. We instead study programmatic world models: executable programs that map 3D observations and robot actions to future point positions. We propose 3DProgramWorld, to our knowledge, the first such framework for dense, action-conditioned 3D dynamics. A large language model (LLM) leverages its physical knowledge to write the program, including its own learning algorithm, which fits the program to thousands of recorded clips beyond the LLM’s context. The program encodes physical and geometric rules and learns from data which objects move and how they move. The LLM refines the program by analyzing its errors and designing targeted physical experiments. On BEHAVIOR-1K, the program achieves a lower mean error than PointWorld, a neural world model trained on approximately two million trajectories, while learning from substantially less data and running on a CPU without an LLM or simulator. On RoboTwin, it achieves a lower moving-point error than UNITAS, a 3D world-action model trained on about 27,000 episodes, while learning from about 1,900 episodes. These results demonstrate that the physical knowledge of LLMs can be leveraged to construct 3D world models with substantially less interaction data.</p>
+</div></section>
+
+<section class="band alt" id="method"><div class="in">
+  <h2>The LLM practises in a lab; the program is tested alone</h2>
+  <p class="lead">The LLM, the designer, writes one program with <code>learn</code> and <code>predict</code>. A lab fits it to recorded clips, scores it and reports back, round after round. The designer never sees the point data itself, so practice costs the same however much data <code>learn</code> uses.</p>
+  <div class="frame"><video src="video/method.mp4" poster="video/method.jpg" autoplay muted loop playsinline preload="metadata" aria-label="The method figure with its five steps lit one at a time"></video></div>
+</div></section>
+
+<section class="band" id="compare"><div class="in">
+  <h2>Forecasts side by side with PointWorld</h2>
+  <p class="lead">The same test clip and the same robot plan. Each model forecasts where the object’s points go, and the object is rendered where it really went: a forecast that stays on the object is right.</p>
+  <div class="tabs" role="group" aria-label="Test clip" id="tabs"></div>
+  <span class="kind" id="kind"></span>
+  <div class="heads h2"><span><i class="chip" style="background:var(--blue)"></i>3DProgramWorld <em id="e-ours"></em></span><span><i class="chip" style="background:var(--orange)"></i>PointWorld <em id="e-pw"></em></span></div>
+  <div class="frame"><video id="cmp" autoplay muted loop playsinline preload="auto" aria-label="Side-by-side forecasts of 3DProgramWorld and PointWorld on a test clip"></video></div>
+  <p class="cap">The numbers are each clip’s mean moving error, as scored in the paper. Test clips from new episodes, rendered from the recorded simulator states and played at half speed.</p>
+  <div class="more" id="more">
+    <h3>More test clips</h3>
+    <p class="lead">Twelve more test clips, each with the robot moving one or two objects. Left: our program; right: PointWorld. Over all 221 BEHAVIOR-1K test clips, our program has the lower error on 81%. Click a clip to enlarge it.</p>
+    <div class="gridv" id="gridv"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="hidden"><div class="in">
+  <h2>Beyond the point cloud: what is inside a closed box</h2>
+  <p class="lead">A point cloud cannot see inside a closed box, yet its contents decide whether the arm can lift it. With a simulated 60 GHz and ultra-wideband radar in the robot’s palm, the LLM wrote a module that estimates the hidden weight and forecasts whether the box is lifted or stays.</p>
+  <div class="frame"><video src="video/radar.mp4" poster="video/radar_mid.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Radar video: the hand closes on a gift box, the box becomes see-through to show glass inside, the radar echoes of three contents, and the forecasts of the lift"></video></div>
+  <div class="grid2" style="margin-top:32px">
+    <div class="points">
+      <div><i>1</i><p><b>Sense at the grasp.</b> One reading from the palm radars as the hand closes; the robot makes no extra motion.</p></div>
+      <div><i>2</i><p><b>Estimate the weight.</b> The echoes depend on what is inside; the module reads them with the box’s known size and wall.</p></div>
+      <div><i>3</i><p><b>Forecast the lift.</b> Above the 5 kg payload the box stays; below it, the box rises with the hand.</p></div>
+    </div>
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th class="name">Method</th><th>Container error (cm)</th><th>Too-heavy lifts found</th></tr></thead>
+        <tbody>
+          <tr><td class="name">PointWorld</td><td>3.508</td><td>–</td></tr>
+          <tr><td class="name">Point cloud only</td><td>3.530</td><td>0 of 74</td></tr>
+          <tr><td class="name">Module, no radar</td><td>3.048</td><td>0 of 74</td></tr>
+          <tr class="ours"><td class="name">Module with radar</td><td>2.797</td><td>20 of 74</td></tr>
+        </tbody>
+      </table></div>
+      <p class="tnote">315 test lifts across 35 unseen events: 20% lower container error than PointWorld (−0.71 cm, 95% CI [−1.22, −0.26]). The radar is simulated with our own ray tracer.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="results"><div class="in">
+  <h2>Results on new episodes of two benchmarks</h2>
+  <p class="lead">Each frozen program was evaluated once, with each benchmark’s own protocol, on the same clips, points and robot motion as the neural model.</p>
+  <div class="tblock">
+    <h3>RoboTwin, against UNITAS</h3>
+    <p class="f">25% lower moving error than UNITAS, a 3D world-action model trained on about 27,000 episodes; the program learned from about 1,900.</p>
+    <div class="scroll"><table>
+      <thead><tr><th class="name">Method</th><th>Moving ADE (cm)</th><th>Δ to UNITAS [95% CI]</th><th>Static ADE (cm)</th><th>Moving FDE (cm)</th><th>Acc@1 cm</th><th>Won</th></tr></thead>
+      <tbody>
+        <tr class="cited"><td class="name">Ctrl-World + DA3 + STv2 †</td><td>3.310</td><td>–</td><td>0.369</td><td>5.503</td><td>41.5%</td><td>–</td></tr>
+        <tr class="cited"><td class="name">X-WAM + STv2 †</td><td>2.286</td><td>–</td><td>0.122</td><td>3.886</td><td>49.7%</td><td>–</td></tr>
+        <tr class="cited"><td class="name">PointWorld †</td><td>0.656</td><td>–</td><td>0.084</td><td>1.050</td><td>88.2%</td><td>–</td></tr>
+        <tr class="sep"><td class="name">Static (no motion)</td><td>3.796</td><td>+3.25 [+2.45, +4.06]</td><td>0.002</td><td>6.333</td><td>33.2%</td><td>2%</td></tr>
+        <tr><td class="name">UNITAS</td><td>0.548</td><td>–</td><td>0.059</td><td>0.949</td><td>88.5%</td><td>–</td></tr>
+        <tr class="ours"><td class="name">3DProgramWorld</td><td>0.411</td><td>−0.14 [−0.24, −0.01]</td><td>0.003</td><td>0.552</td><td>90.4%</td><td>82%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tnote">Test: 335 clips with moving points across 50 tasks; UNITAS receives the recorded gripper motion, as in its own protocol. † Reported by UNITAS on its own test clips, so these rows are not paired with ours (there UNITAS reports 0.427 cm). DA3: Depth Anything 3; STv2: SpatialTrackerV2.</p>
+  </div>
+  <div class="tblock">
+    <h3>BEHAVIOR-1K, against PointWorld</h3>
+    <p class="f">Lower mean error than PointWorld, 28% lower all-point error, and near-exact forecasts on 66% of the clips.</p>
+    <div class="scroll"><table>
+      <thead><tr><th class="name">Method</th><th>Moving error (cm)</th><th>Δ to PointWorld [95% CI]</th><th>All-point (cm)</th><th>Median (cm)</th><th>&lt;0.1 cm</th><th>Won</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Static (no motion)</td><td>13.88</td><td>+11.75 [+9.83, +13.47]</td><td>0.480</td><td>10.06</td><td>0%</td><td>3%</td></tr>
+        <tr><td class="name">Gripper rule (r = 30 cm)</td><td>3.341</td><td>+1.21 [+0.58, +1.98]</td><td>0.396</td><td>0.050</td><td>53%</td><td>68%</td></tr>
+        <tr><td class="name">Whole objects (privileged labels)</td><td>2.670</td><td>+0.54 [−0.03, +1.21]</td><td>0.211</td><td>0.013</td><td>59%</td><td>73%</td></tr>
+        <tr><td class="name">PointWorld</td><td>2.128</td><td>–</td><td>0.214</td><td>0.79</td><td>0%</td><td>–</td></tr>
+        <tr class="ours"><td class="name">3DProgramWorld</td><td>1.918</td><td>−0.21 [−0.52, +0.15]</td><td>0.155</td><td>0.009</td><td>66%</td><td>81%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tnote">Test: 221 clips with moving points across 36 tasks, from new episodes absent from PointWorld’s released data and from all our data. Won: share of clips with a lower moving error than PointWorld.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="bibtex"><div class="narrow">
+  <h2>BibTeX</h2>
+  <button class="btn copy" id="copy">Copy</button>
+  <pre id="bib">@article{bahri2026programworld,
+  title   = {{3DProgramWorld}: Learning Programmatic World Models for Dense {3D} Dynamics},
+  author  = {Bahri, Ali and Li, Hongliang and Noori, Mehrdad and Beitollahi, Mahdi and
+             Hemati, Sobhan and Setayesh, Mehdi and Chuai, Jie and Chen, Zhitang},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+</div></section>
+
+<dialog class="lb" id="lb" aria-label="Enlarged test clip"><video id="lbv" autoplay muted loop playsinline aria-label="Enlarged side-by-side forecasts"></video>
+<div class="bar"><p id="lbt"></p><button class="x" id="lbx" aria-label="Close">×</button></div></dialog>
+<footer class="band" style="padding-block:30px"><div class="in">3DProgramWorld. Videos are rendered from the recorded simulator states of the paper’s test clips; the forecasts and errors are those reported in the paper.</div></footer>
+
+<script>
+{
+// Links shown as buttons once filled in: the paper PDF, the arXiv page and the code repository.
+const LINKS = {paper: "", arxiv: "", code: ""};
+const $ = id => document.getElementById(id);
+for (const [k, url] of Object.entries(LINKS)) { const a = $("link-" + k); if (url && a) { a.href = url; a.hidden = false; } }
+
+const CLIPS = [
+  {id: "car", name: "Racket into a car", kind: "Held object · loading the car", ours: 0.623, pw: 1.309},
+  {id: "laptop", name: "Laptop screen", kind: "Hinged part · clean up your desk", ours: 1.620, pw: 4.592},
+  {id: "toys", name: "Toy train", kind: "Held object · collecting children’s toys", ours: 0.008, pw: 0.491},
+  {id: "trash", name: "Bin and can", kind: "Two hands · picking up trash", ours: 0.270, pw: 0.945},
+  {id: "washer", name: "Washing machine", kind: "Hinged part · wash dog toys", ours: 1.182, pw: 1.817},
+  {id: "cabinet", name: "Cabinet door", kind: "Hinged part · storing food", ours: 0.737, pw: 1.042},
+];
+const fmt = v => v < 0.1 ? v.toFixed(3) : v.toFixed(2);
+const video = $("cmp");
+$("tabs").innerHTML = CLIPS.map(c => `<button id="t-${c.id}" aria-pressed="false">${c.name}</button>`).join("");
+function show(id) {
+  const c = CLIPS.find(x => x.id === id) || CLIPS[0];
+  for (const x of CLIPS) $("t-" + x.id).setAttribute("aria-pressed", String(x.id === c.id));
+  $("kind").textContent = c.kind;
+  $("e-ours").textContent = fmt(c.ours) + " cm";
+  $("e-pw").textContent = fmt(c.pw) + " cm";
+  video.poster = "video/cmp_" + c.id + ".jpg";
+  video.src = "video/cmp_" + c.id + ".mp4";
+  video.play().catch(() => {});
+}
+for (const c of CLIPS) $("t-" + c.id).onclick = () => show(c.id);
+show("car");
+
+const TILES = [{"id": "car2", "name": "Picking up a racket", "kind": "Held object · loading the car", "ours": 0.109, "pw": 9.572}, {"id": "wood", "name": "Axe and log", "kind": "Two objects · chopping wood", "ours": 0.002, "pw": 5.889}, {"id": "wood2", "name": "Swinging an axe", "kind": "Held object · chopping wood", "ours": 0.005, "pw": 7.004}, {"id": "popcorn", "name": "Popcorn bag", "kind": "Held object · making microwave popcorn", "ours": 0.017, "pw": 3.132}, {"id": "desk", "name": "Paperback book", "kind": "Held object · clean up your desk", "ours": 0.076, "pw": 2.275}, {"id": "boxes", "name": "Storage box", "kind": "Held object · moving boxes to storage", "ours": 0.007, "pw": 1.006}, {"id": "books", "name": "Hardback book", "kind": "Held object · boxing books for storage", "ours": 0.018, "pw": 1.49}, {"id": "shoes", "name": "Two gym shoes", "kind": "Two objects · putting shoes on a rack", "ours": 0.156, "pw": 1.38}, {"id": "pies", "name": "Two pies, two hands", "kind": "Two hands · freezing pies", "ours": 0.031, "pw": 0.843}, {"id": "halloween", "name": "Pillar candle", "kind": "Held object · putting away decorations", "ours": 0.001, "pw": 1.052}, {"id": "toys2", "name": "Board game", "kind": "Held object · picking up toys", "ours": 0.004, "pw": 0.766}, {"id": "radio", "name": "Radio", "kind": "Held object · turning on the radio", "ours": 0.015, "pw": 0.817}];
+$("gridv").innerHTML = TILES.map(c => `<figure class="card"><button data-id="${c.id}" aria-label="Enlarge: ${c.name}">
+<video src="video/g_${c.id}.mp4" poster="video/g_${c.id}.jpg" muted loop playsinline preload="none" aria-label="${c.name}: forecasts of our program (left) and PointWorld (right)"></video></button>
+<figcaption><span class="t">${c.name}</span><span class="e"><span><i class="chip" style="background:var(--blue)"></i>Ours <b>${fmt(c.ours)} cm</b></span><span><i class="chip" style="background:var(--orange)"></i>PointWorld <b>${fmt(c.pw)} cm</b></span></span><span class="k">${c.kind}</span></figcaption></figure>`).join("");
+const lb = $("lb"), lbv = $("lbv");
+for (const b of document.querySelectorAll(".card button")) b.onclick = () => {
+  const c = TILES.find(x => x.id === b.dataset.id);
+  lbv.poster = "video/g_" + c.id + ".jpg"; lbv.src = "video/g_" + c.id + ".mp4";
+  $("lbt").innerHTML = `${c.name}<em>Ours ${fmt(c.ours)} cm · PointWorld ${fmt(c.pw)} cm</em>`;
+  lb.showModal(); lbv.play().catch(() => {});
+};
+$("lbx").onclick = () => lb.close();
+lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+lb.addEventListener("close", () => { lbv.pause(); lbv.removeAttribute("src"); lbv.load(); });
+
+// play the videos only while they are on screen
+const io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); } }, {threshold: 0.15});
+for (const v of document.querySelectorAll("video:not(#lbv)")) io.observe(v);
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("bib").textContent); $("copy").textContent = "Copied"; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("bib")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copy").textContent = "Selected: press Ctrl+C"; }
+  setTimeout(() => { $("copy").textContent = "Copy"; }, 2000);
+};
+}
+</script>
+</body>
+</html>
