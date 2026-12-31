@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1015">
 <title>3DProgramWorld</title>
 <meta name="description" content="3DProgramWorld: an LLM writes a Python program, with its own learning algorithm, that forecasts how every point of a 3D scene moves under a robot's planned actions. It runs alone on a CPU.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#15191e,#e8eaed);--muted:light-dark(#5b6470,#9ba5b0);
-  --rule:light-dark(#e4e7eb,#262d36);--soft:light-dark(#f4f6f9,#141921);--card:light-dark(#ffffff,#11161d);
-  --blue:light-dark(#1f5fad,#6ea8f7);--orange:light-dark(#d26a12,#f0954a);--tint:light-dark(#e9f0f9,#15253a);
+:root{color-scheme:dark;
+  --bg:#0d1015;--ink:#e8eaed;--muted:#9ba5b0;
+  --rule:#262d36;--soft:#141921;--card:#11161d;
+  --blue:#6ea8f7;--orange:#f0954a;--tint:#15253a;
+  --dotb:#2a6fca;--doto:#ec8a2e;
   --deep:#0c1a2e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:70px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;margin:0;line-height:1.08}
 h2{font-size:clamp(28px,3.2vw,38px);font-weight:800;letter-spacing:-.01em}
 h3{font-size:20px;font-weight:700}
@@ -51,14 +52,14 @@ h1 span{color:var(--blue)}
 
 .hero{padding-left:max(3vw,12px);padding-right:max(3vw,12px);padding-bottom:clamp(30px,4vw,56px)}
 .hero .in{max-width:1500px}
-.frame{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 40px rgba(16,24,40,.10)}
+.frame{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 16px 50px rgba(0,0,0,.55)}
 .frame video{width:100%;height:auto}
 .heads{display:grid;gap:12px;margin-bottom:10px;font:600 15px Inter,sans-serif}
 .heads.h3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .heads.h2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .heads span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .heads em{font-style:normal;font-weight:500;color:var(--muted)}
-.chip{display:inline-block;width:12px;height:12px;border-radius:50%}
+.chip{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
 .cap{color:var(--muted);font-size:15px;margin-top:14px;max-width:110ch}
 .cap b{color:var(--ink);font-weight:600}
 .tldr{font:600 clamp(20px,2.2vw,25px)/1.4 "Inter Tight",Inter,sans-serif;text-align:center;max-width:30em;margin:clamp(26px,3vw,40px) auto 0}
@@ -114,7 +115,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px;text-a
 @media(max-width:860px){.gridv{grid-template-columns:minmax(0,1fr)}}
 .card{margin:0;background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;cursor:zoom-in;
   transition:box-shadow .2s,transform .2s}
-.card:hover{box-shadow:0 10px 30px rgba(16,24,40,.12);transform:translateY(-2px)}
+.card:hover{box-shadow:0 12px 34px rgba(0,0,0,.5);transform:translateY(-2px)}
 .card button{all:unset;display:block;width:100%;cursor:zoom-in}
 .card button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .card video{width:100%;aspect-ratio:1288/480;object-fit:cover;background:#fff}
@@ -194,7 +195,7 @@ dialog.lb .x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <p class="lead">The same test clip and the same robot plan. Each model forecasts where the object’s points go, and the object is rendered where it really went: a forecast that stays on the object is right.</p>
   <div class="tabs" role="group" aria-label="Test clip" id="tabs"></div>
   <span class="kind" id="kind"></span>
-  <div class="heads h2"><span><i class="chip" style="background:var(--blue)"></i>3DProgramWorld <em id="e-ours"></em></span><span><i class="chip" style="background:var(--orange)"></i>PointWorld <em id="e-pw"></em></span></div>
+  <div class="heads h2"><span><i class="chip" style="background:var(--dotb)"></i>3DProgramWorld <em id="e-ours"></em></span><span><i class="chip" style="background:var(--doto)"></i>PointWorld <em id="e-pw"></em></span></div>
   <div class="frame"><video id="cmp" autoplay muted loop playsinline preload="auto" aria-label="Side-by-side forecasts of 3DProgramWorld and PointWorld on a test clip"></video></div>
   <p class="cap">The numbers are each clip’s mean moving error, as scored in the paper. Test clips from new episodes, rendered from the recorded simulator states and played at half speed.</p>
   <div class="more" id="more">
@@ -315,7 +316,7 @@ show("car");
 const TILES = [{"id": "car2", "name": "Picking up a racket", "kind": "Held object · loading the car", "ours": 0.109, "pw": 9.572}, {"id": "wood", "name": "Axe and log", "kind": "Two objects · chopping wood", "ours": 0.002, "pw": 5.889}, {"id": "wood2", "name": "Swinging an axe", "kind": "Held object · chopping wood", "ours": 0.005, "pw": 7.004}, {"id": "popcorn", "name": "Popcorn bag", "kind": "Held object · making microwave popcorn", "ours": 0.017, "pw": 3.132}, {"id": "desk", "name": "Paperback book", "kind": "Held object · clean up your desk", "ours": 0.076, "pw": 2.275}, {"id": "boxes", "name": "Storage box", "kind": "Held object · moving boxes to storage", "ours": 0.007, "pw": 1.006}, {"id": "books", "name": "Hardback book", "kind": "Held object · boxing books for storage", "ours": 0.018, "pw": 1.49}, {"id": "shoes", "name": "Two gym shoes", "kind": "Two objects · putting shoes on a rack", "ours": 0.156, "pw": 1.38}, {"id": "pies", "name": "Two pies, two hands", "kind": "Two hands · freezing pies", "ours": 0.031, "pw": 0.843}, {"id": "halloween", "name": "Pillar candle", "kind": "Held object · putting away decorations", "ours": 0.001, "pw": 1.052}, {"id": "toys2", "name": "Board game", "kind": "Held object · picking up toys", "ours": 0.004, "pw": 0.766}, {"id": "radio", "name": "Radio", "kind": "Held object · turning on the radio", "ours": 0.015, "pw": 0.817}];
 $("gridv").innerHTML = TILES.map(c => `<figure class="card"><button data-id="${c.id}" aria-label="Enlarge: ${c.name}">
 <video src="video/g_${c.id}.mp4" poster="video/g_${c.id}.jpg" muted loop playsinline preload="none" aria-label="${c.name}: forecasts of our program (left) and PointWorld (right)"></video></button>
-<figcaption><span class="t">${c.name}</span><span class="e"><span><i class="chip" style="background:var(--blue)"></i>Ours <b>${fmt(c.ours)} cm</b></span><span><i class="chip" style="background:var(--orange)"></i>PointWorld <b>${fmt(c.pw)} cm</b></span></span><span class="k">${c.kind}</span></figcaption></figure>`).join("");
+<figcaption><span class="t">${c.name}</span><span class="e"><span><i class="chip" style="background:var(--dotb)"></i>Ours <b>${fmt(c.ours)} cm</b></span><span><i class="chip" style="background:var(--doto)"></i>PointWorld <b>${fmt(c.pw)} cm</b></span></span><span class="k">${c.kind}</span></figcaption></figure>`).join("");
 const lb = $("lb"), lbv = $("lbv");
 for (const b of document.querySelectorAll(".card button")) b.onclick = () => {
   const c = TILES.find(x => x.id === b.dataset.id);
