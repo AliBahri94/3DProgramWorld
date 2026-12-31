@@ -155,9 +155,9 @@ dialog.lb .x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="aff"><span><sup>1</sup> Huawei Noah’s Ark Lab, Canada</span><span><sup>2</sup> Queen’s University, Canada</span>
     <span><sup>3</sup> Huawei Noah’s Ark Lab, Hong Kong SAR, China</span></div>
   <div class="links">
-    <a class="btn" id="link-paper" href="#" hidden><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5z"/></svg>Paper</a>
-    <a class="btn" id="link-arxiv" href="#" hidden><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zm4.5 3L7 8.5 10.5 12 7 15.5 8.5 17l3.5-3.5 3.5 3.5 1.5-1.5-3.5-3.5L17 8.5 15.5 7 12 10.5z"/></svg>arXiv</a>
-    <a class="btn" id="link-code" href="#" hidden><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5 1.4-1.4L5.8 12l3.6-3.6zm8 0l-1.4 1.4 3.6 3.6-3.6 3.6L16 17l5-5z"/></svg>Code</a>
+    <a class="btn" id="link-paper" href="https://arxiv.org/pdf/2612.41623"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5z"/></svg>Paper</a>
+    <a class="btn" id="link-arxiv" href="https://arxiv.org/abs/2612.41623"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zm4.5 3L7 8.5 10.5 12 7 15.5 8.5 17l3.5-3.5 3.5 3.5 1.5-1.5-3.5-3.5L17 8.5 15.5 7 12 10.5z"/></svg>arXiv</a>
+    <a class="btn" id="link-code" href="https://github.com/AliBahri94/3DProgramWorld-code"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5 1.4-1.4L5.8 12l3.6-3.6zm8 0l-1.4 1.4 3.6 3.6-3.6 3.6L16 17l5-5z"/></svg>Code</a>
     <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zm3 5v2h8V8zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg>BibTeX</a>
   </div>
 </div></header>
@@ -272,7 +272,7 @@ dialog.lb .x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   title   = {{3DProgramWorld}: Learning Programmatic World Models for Dense {3D} Dynamics},
   author  = {Bahri, Ali and Li, Hongliang and Noori, Mehrdad and Beitollahi, Mahdi and
              Hemati, Sobhan and Setayesh, Mehdi and Chuai, Jie and Chen, Zhitang},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.41623},
   year    = {2026}
 }</pre>
 </div></section>
@@ -284,7 +284,7 @@ dialog.lb .x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <script>
 {
 // Links shown as buttons once filled in: the paper PDF, the arXiv page and the code repository.
-const LINKS = {paper: "", arxiv: "", code: ""};
+const LINKS = {paper: "https://arxiv.org/pdf/2612.41623", arxiv: "https://arxiv.org/abs/2612.41623", code: "https://github.com/AliBahri94/3DProgramWorld-code"};
 const $ = id => document.getElementById(id);
 for (const [k, url] of Object.entries(LINKS)) { const a = $("link-" + k); if (url && a) { a.href = url; a.hidden = false; } }
 
